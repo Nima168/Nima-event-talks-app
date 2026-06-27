@@ -475,6 +475,40 @@ body {
     font-size: 0.95rem;
 }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Export CSV Button */
+.export-btn {
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    border-radius: 12px;
+    padding: 12px 20px;
+    color: var(--success);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition-smooth);
+}
+
+.export-btn:hover:not(:disabled) {
+    background: rgba(52, 211, 153, 0.15);
+    border-color: var(--success);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(52, 211, 153, 0.2);
+}
+
+.export-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
 /* Refresh Button and Spinner */
 .refresh-button {
     background: rgba(255, 255, 255, 0.03);
@@ -779,6 +813,34 @@ body {
     color: white;
     border-color: var(--accent-twitter);
     transform: scale(1.1);
+}
+
+/* Copy to Clipboard Button */
+.copy-action-btn {
+    background: rgba(167, 139, 250, 0.1);
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--purple);
+    cursor: pointer;
+    transition: var(--transition-bounce);
+}
+
+.copy-action-btn:hover {
+    background: var(--purple);
+    color: white;
+    border-color: var(--purple);
+    transform: scale(1.1);
+}
+
+.copy-action-btn.copied {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
 }
 
 /* Content typography of Release Notes */

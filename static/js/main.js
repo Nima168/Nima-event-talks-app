@@ -44,7 +44,10 @@ const elements = {
     tweetPreviewText: document.getElementById('tweet-preview-text'),
     tweetPreviewContainer: document.getElementById('tweet-preview-container'),
     tweetBtnSubmit: document.getElementById('tweet-btn-submit'),
-    
+
+    // Export
+    exportBtn: document.getElementById('export-btn'),
+
     // Toast Notification
     toast: document.getElementById('toast'),
     toastMessage: document.getElementById('toast-message')
@@ -97,6 +100,9 @@ function setupEventListeners() {
             shareOnTwitter(selectedUpdate);
         }
     });
+
+    // Export CSV Button Click
+    elements.exportBtn.addEventListener('click', exportToCSV);
 }
 
 // Fetch Data from Python Flask API
@@ -115,6 +121,7 @@ async function fetchReleaseNotes() {
             calculateStats(releaseNotesData);
             applyFiltersAndRender();
             showState('content');
+            elements.exportBtn.disabled = false;
             showToast("Release notes feed updated successfully!");
         } else {
             throw new Error(result.error || "Invalid response format from feed server.");
@@ -292,6 +299,9 @@ function renderTimeline(data) {
                 <div class="update-card-header">
                     <span class="badge ${badgeClass}"><i class="${iconClass}"></i> ${update.type}</span>
                     <div class="card-controls">
+                        <button class="copy-action-btn" title="Copy update text to clipboard">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
                         <button class="tweet-action-btn" title="Tweet about this specific update">
                             <i class="fa-brands fa-x-twitter"></i>
                         </button>
@@ -308,6 +318,12 @@ function renderTimeline(data) {
                 // If they clicked the share button directly, handle sharing and prevent default selection toggle
                 if (e.target.closest('.tweet-action-btn')) {
                     shareOnTwitter(update);
+                    return;
+                }
+                // If they clicked the copy button directly, copy and stop propagation
+                if (e.target.closest('.copy-action-btn')) {
+                    const copyBtn = updateCard.querySelector('.copy-action-btn');
+                    copyToClipboard(update, copyBtn);
                     return;
                 }
                 toggleSelectUpdate(updateCard, update);
@@ -431,4 +447,120 @@ function showToast(message) {
     setTimeout(() => {
         elements.toast.classList.remove('show');
     }, 3000);
+}
+
+// Copy individual update text to clipboard
+async function copyToClipboard(update, btnElement) {
+    const textToCopy = `[${update.type}] ${update.text}`;
+
+    try {
+        await navigator.clipboard.writeText(textToCopy);
+
+        // Visual feedback: swap icon to checkmark temporarily
+        const icon = btnElement.querySelector('i');
+        btnElement.classList.add('copied');
+        icon.className = 'fa-solid fa-check';
+
+        showToast('Update copied to clipboard!');
+
+        setTimeout(() => {
+            btnElement.classList.remove('copied');
+            icon.className = 'fa-regular fa-copy';
+        }, 2000);
+
+    } catch (err) {
+        // Fallback for older browsers that don't support clipboard API
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        showToast('Update copied to clipboard!');
+    }
+}
+
+// Export all currently visible (filtered) release notes to a CSV file
+function exportToCSV() {
+    // Gather the currently visible filtered data by re-applying filters
+    const filteredData = [];
+
+    releaseNotesData.forEach(entry => {
+        const matchingUpdates = entry.updates.filter(update => {
+            const typeLower = update.type.toLowerCase();
+            let typeMatches = false;
+
+            if (currentFilters.type === 'all') {
+                typeMatches = true;
+            } else if (currentFilters.type === 'feature') {
+                typeMatches = typeLower.includes('feature');
+            } else if (currentFilters.type === 'change') {
+                typeMatches = typeLower.includes('change');
+            } else {
+                typeMatches = !typeLower.includes('feature') && !typeLower.includes('change');
+            }
+
+            let searchMatches = true;
+            if (currentFilters.search !== '') {
+                searchMatches =
+                    update.text.toLowerCase().includes(currentFilters.search) ||
+                    update.type.toLowerCase().includes(currentFilters.search);
+            }
+
+            return typeMatches && searchMatches;
+        });
+
+        if (matchingUpdates.length > 0) {
+            filteredData.push({ ...entry, updates: matchingUpdates });
+        }
+    });
+
+    if (filteredData.length === 0) {
+        showToast('No data to export — adjust your filters first.');
+        return;
+    }
+
+    // Build CSV content
+    // Helper: escape a value for CSV (wrap in quotes, escape inner quotes)
+    const escapeCSV = (val) => `"${String(val).replace(/"/g, '""')}"`;
+
+    const headers = ['Date', 'Type', 'Content', 'Source URL'];
+    const rows = [];
+
+    filteredData.forEach(entry => {
+        entry.updates.forEach(update => {
+            const sourceUrl = `https://cloud.google.com/bigquery/docs/release-notes#${entry.date.replace(/\s/g, '_')}`;
+            rows.push([
+                escapeCSV(entry.date),
+                escapeCSV(update.type),
+                escapeCSV(update.text),
+                escapeCSV(sourceUrl)
+            ].join(','));
+        });
+    });
+
+    const csvContent = [headers.join(','), ...rows].join('\r\n');
+
+    // Trigger file download with UTF-8 BOM for Excel compatibility
+    const BOM = '\uFEFF';
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const timestamp = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const filename = `bigquery-release-notes-${timestamp}.csv`;
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Clean up the object URL
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    showToast(`Exported ${rows.length} update(s) to ${filename}`);
 }
