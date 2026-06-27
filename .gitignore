@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.local
+.env.*.local
+
+# Flask / Development
+instance/
+.webassets-cache
+flask_session/
+
+# Distribution / Packaging
+dist/
+build/
+*.egg-info/
+*.egg
+MANIFEST
+
+# Testing & Coverage
+.tox/
+.nox/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.coveragerc
+.pytest_cache/
+nosetests.xml
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs & Temp Files
+*.log
+*.tmp
+*.bak
+out.txt
+
+# OS Files
+.DS_Store
+Desktop.ini
+
+# Secrets & Keys
+*.pem
+*.key
+secrets.json
+config_local.py
