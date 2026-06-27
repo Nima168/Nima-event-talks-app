@@ -36,6 +36,118 @@
     --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* ── Light Mode Overrides ────────────────────────────────────── */
+body.light-mode {
+    --bg-primary: #f0f4f9;
+    --bg-secondary: #ffffff;
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --card-border: rgba(0, 0, 0, 0.08);
+    --card-hover-border: rgba(66, 133, 244, 0.35);
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+
+    background-image:
+        radial-gradient(circle at 10% 20%, rgba(66, 133, 244, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(167, 139, 250, 0.06) 0%, transparent 40%);
+}
+
+body.light-mode ::-webkit-scrollbar-track { background: #f0f4f9; }
+body.light-mode ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); }
+body.light-mode ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.22); }
+
+body.light-mode .sidebar {
+    background-color: #ffffff;
+    border-right-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .stat-item {
+    background: rgba(0, 0, 0, 0.02);
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .count-badge {
+    background: rgba(0, 0, 0, 0.06);
+    color: #0f172a;
+}
+
+body.light-mode .search-box input {
+    background: rgba(0, 0, 0, 0.03);
+    color: #0f172a;
+}
+
+body.light-mode .search-box input::placeholder { color: #94a3b8; }
+
+body.light-mode .type-filter-btn {
+    background: rgba(0, 0, 0, 0.02);
+    color: #475569;
+}
+
+body.light-mode .type-filter-btn:hover { background: rgba(0, 0, 0, 0.05); color: #0f172a; }
+
+body.light-mode .type-filter-btn.active {
+    background: rgba(66, 133, 244, 0.1);
+    color: #0f172a;
+}
+
+body.light-mode .tweet-action-box,
+body.light-mode .stats-card {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+body.light-mode .preview-tweet-container {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .empty-tweet-preview { color: #94a3b8; }
+
+body.light-mode .header-titles h1 {
+    background: linear-gradient(to right, #0f172a, #475569);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-mode .refresh-button {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: #0f172a;
+}
+
+body.light-mode .refresh-button:hover {
+    background: rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+body.light-mode .update-card {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .update-card:hover {
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .update-card.selected {
+    background: rgba(66, 133, 244, 0.06);
+}
+
+body.light-mode .loading-state,
+body.light-mode .empty-state,
+body.light-mode .error-state {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+body.light-mode .active-filters-info {
+    background: rgba(66, 133, 244, 0.05);
+}
+
+body.light-mode .timeline-container::before {
+    background: linear-gradient(to bottom, rgba(66, 133, 244, 0.2) 0%, rgba(167, 139, 250, 0.2) 100%);
+}
+
 /* Reset and Base Styles */
 * {
     margin: 0;
@@ -52,7 +164,81 @@ body {
     background-image: 
         radial-gradient(circle at 10% 20%, rgba(66, 133, 244, 0.05) 0%, transparent 40%),
         radial-gradient(circle at 90% 80%, rgba(167, 139, 250, 0.05) 0%, transparent 40%);
+    /* Smooth transition when toggling themes */
+    transition: background-color 0.35s ease, color 0.35s ease, background-image 0.35s ease;
 }
+
+/* ── Theme Toggle Switch ────────────────────────────────────── */
+.theme-toggle-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-icon {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    transition: var(--transition-smooth);
+}
+
+#theme-icon-dark  { color: var(--purple); }
+#theme-icon-light { color: var(--warning); }
+
+/* The pill label that acts as the switch track */
+.theme-toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    cursor: pointer;
+}
+
+/* Hide the real checkbox */
+.theme-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+/* The sliding track */
+.theme-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+/* The circular knob */
+.theme-slider::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.35s ease;
+}
+
+/* Checked (light mode active) state */
+.theme-toggle input:checked + .theme-slider {
+    background: rgba(251, 191, 36, 0.15);
+    border-color: var(--warning);
+}
+
+.theme-toggle input:checked + .theme-slider::before {
+    transform: translateY(-50%) translateX(20px);
+    background: var(--warning);
+}
+
+/* Light mode icon brightness adjustments */
+body.light-mode #theme-icon-dark  { color: #a78bfa; opacity: 0.5; }
+body.light-mode #theme-icon-light { color: var(--warning); opacity: 1; }
 
 /* Scrollbar Customization */
 ::-webkit-scrollbar {

@@ -48,6 +48,9 @@ const elements = {
     // Export
     exportBtn: document.getElementById('export-btn'),
 
+    // Theme Toggle
+    themeToggle: document.getElementById('theme-toggle-input'),
+
     // Toast Notification
     toast: document.getElementById('toast'),
     toastMessage: document.getElementById('toast-message')
@@ -55,6 +58,11 @@ const elements = {
 
 // Initial Setup
 document.addEventListener('DOMContentLoaded', () => {
+    // Restore saved theme preference before first render
+    if (localStorage.getItem('bq-theme') === 'light') {
+        document.body.classList.add('light-mode');
+        elements.themeToggle.checked = true;
+    }
     fetchReleaseNotes();
     setupEventListeners();
 });
@@ -103,6 +111,14 @@ function setupEventListeners() {
 
     // Export CSV Button Click
     elements.exportBtn.addEventListener('click', exportToCSV);
+
+    // Theme Toggle Switch
+    elements.themeToggle.addEventListener('change', () => {
+        const isLight = elements.themeToggle.checked;
+        document.body.classList.toggle('light-mode', isLight);
+        localStorage.setItem('bq-theme', isLight ? 'light' : 'dark');
+        showToast(isLight ? '☀️ Switched to Light Mode' : '🌙 Switched to Dark Mode');
+    });
 }
 
 // Fetch Data from Python Flask API
